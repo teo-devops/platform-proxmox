@@ -37,6 +37,28 @@ Nunca reinicies a la vez más nodos de los que el quórum aguanta (con 3, uno; c
    ```
 4. Quítalo de `hosts.yml`. Si queda un número par de nodos, añade el QDevice.
 
+## Incorporar un nodo que viene de otro clúster
+
+Caso típico: un servidor sale de un clúster Kubernetes baremetal (o de otro Proxmox) y pasa a este.
+Trátalo como una máquina nueva, aunque ya tenga sistema operativo y red.
+
+1. **En el clúster de origen**, el nodo tiene que salir limpio: datos evacuados antes del drain,
+   nodo borrado del clúster y backup hecho. Para Kubernetes con almacenamiento replicado en los nodos
+   (Longhorn, Rook-Ceph), sigue el runbook
+   [scale-in con almacenamiento replicado](https://github.com/teo-devops/platform-casebook/blob/main/docs/runbooks/k8s-scale-in-replicated-storage.md). Es el
+   [caso 0001 de platform-casebook](https://github.com/teo-devops/platform-casebook/blob/main/docs/cases/0001-scale-in-and-cp-only-upgrade/README.md).
+2. **No lo reaproveches.** Un `kubeadm reset` deja restos de iptables, de la CNI y de los discos de
+   datos. Apágalo y no lo enciendas en la red de este cluster hasta reinstalarlo.
+3. **Hardware y firmware.** Comprueba la BMC, la versión de BIOS y los discos (SMART) antes de
+   instalar. Si los discos de datos tenían Longhorn, Ceph o LVM, bórralos al instalar
+   (`wipefs -a` sobre cada disco que vaya a ZFS); el instalador no siempre lo hace.
+4. **Red.** Si cambia de VLAN, de bonding o de puertos del switch, pídelo antes al equipo de red. Las
+   interfaces y las IPs van en el inventario, no en lo que quede de la instalación anterior.
+5. **Alta normal**: [Añadir un nodo](#añadir-un-nodo) desde el paso 1. Ojo a la paridad (QDevice) y,
+   si usas pve-platform-iac, al reparto `vmid % número de nodos`.
+6. Apunta en el inventario de dónde viene el nodo y la fecha. Si falla, en el otro clúster pueden
+   saber qué le pasaba.
+
 ## Reinstalar un nodo
 
 Quítalo del cluster (arriba), reinstálalo con el mismo nombre e IP, `make known-hosts ENV=x` (su
