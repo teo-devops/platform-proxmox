@@ -81,6 +81,21 @@ nodos sin `cluster.qdevice_host`, salvo que lo asumas con `accept_no_quorum_on_f
 No hay alta disponibilidad automática (HA) en esta versión: reiniciar una VM en otro nodo es una
 decisión del admin.
 
+## Proxmox o Kubernetes sobre bare metal
+
+Con el mismo hardware se puede montar este cluster de Proxmox o un Kubernetes compartido sobre
+los servidores. No compiten: responden a **quién necesita cambiar qué y hasta dónde llega un error**.
+
+- **Kubernetes compartido sobre bare metal**: para servicios de larga vida. Cada equipo recibe un
+  namespace y Argo CD lo reconcilia desde Git. La versión de Kubernetes, las CRDs y el ingress son
+  de todos, y solo los cambia el admin.
+- **Proxmox con [pve-platform-iac](https://github.com/teo-devops/pve-platform-iac)**: para proyectos
+  que necesitan cambiar algo a nivel de clúster (otra versión de Kubernetes, sus propias CRDs). Cada
+  proyecto recibe sus VMs o su cluster k3s y es admin dentro, sin afectar a nadie más.
+
+La comparación completa, con las ventajas e inconvenientes de cada lado y nueve hallazgos de
+auditoría, está en el [caso 0004 de platform-casebook](https://github.com/teo-devops/platform-casebook/blob/main/docs/cases/0004-bare-metal-vs-proxmox/README.md).
+
 ## Decisiones
 
 ### D-01 · Ansible para la post-instalación — 15-oct-2026
