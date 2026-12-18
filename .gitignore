@@ -7,3 +7,9 @@ build/
 # Editores
 .idea/
 .vscode/
+
+# Caché de ansible-lint / colecciones y Python
+.ansible/
+__pycache__/
+*.pyc
+.DS_Store
